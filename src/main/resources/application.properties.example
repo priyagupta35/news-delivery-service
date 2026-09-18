@@ -1,8 +1,9 @@
 spring.application.name=news-delivery-service
 server.port=${PORT:8080}
 
-spring.datasource.url=jdbc:postgresql://your-db-host:5432/postgres
-spring.datasource.username=postgres
+spring.datasource.url=jdbc:postgresql://your-neon-host.neon.tech:5432/neondb?sslmode=require&channel_binding=require
+spring.datasource.username=neondb_owner
+
 spring.datasource.password=your_db_password
 spring.datasource.driver-class-name=org.postgresql.Driver
 spring.jpa.database-platform=org.hibernate.dialect.PostgreSQLDialect
