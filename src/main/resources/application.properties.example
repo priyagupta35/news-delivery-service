@@ -3,14 +3,14 @@ server.port=${PORT:8080}
 
 spring.datasource.url=jdbc:postgresql://your-db-host:5432/postgres
 spring.datasource.username=postgres
-spring.datasource.password=REDACTED_DB_PASSWORD
+spring.datasource.password=your_db_password
 spring.datasource.driver-class-name=org.postgresql.Driver
 spring.jpa.database-platform=org.hibernate.dialect.PostgreSQLDialect
 spring.jpa.hibernate.ddl-auto=update
 spring.jpa.show-sql=true
 spring.jpa.open-in-view=false
 
-jwt.secret=REDACTED_JWT_SECRET_MIN_32_CHARACTERS
+jwt.secret=${JWT_SECRET:default-secret-key-32-chars-minimum-for-local}
 jwt.expiration=86400000
 
 ingestion.service.url=https://news-ingestion-service-3.onrender.com
