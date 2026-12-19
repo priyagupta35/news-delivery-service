@@ -27,3 +27,8 @@ build/
 !**/src/test/**/build/
 ### VS Code ###
 .vscode/
+# Application secrets and local configuration
+src/main/resources/application.properties
+**/application.properties
+.env
+.env.*
