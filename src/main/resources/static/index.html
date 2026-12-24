@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7fa">
+  <meta name="description" content="TechPulse brings technology news, AI-powered briefings, and community insights together in one place.">
+  <link rel="icon" type="image/svg+xml" href="/techpulse-mark.svg">
+  <title>TechPulse | Technology, in context</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #142838;
+      --muted: #6c7d8a;
+      --line: #e4ebef;
+      --paper: #fff;
+      --canvas: #f3f7f8;
+      --navy: #0c2238;
+      --blue: #3978e7;
+      --blue-soft: #edf3ff;
+      --teal: #17a698;
+      --coral: #ff786f;
+      --green: #168458;
+      --red: #c94d55;
+      --amber: #a86a12;
+      --shadow: 0 12px 34px rgba(22, 37, 54, .055);
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: var(--canvas); color: var(--ink); font: 14px/1.55 Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+    button, input, textarea, select { font: inherit; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    a { color: inherit; }
+    button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 3px solid rgba(35,104,216,.25); outline-offset: 2px; }
+    .app-shell { min-height: 100vh; display: grid; grid-template-columns: 236px minmax(0, 1fr); }
+    .sidebar { position: sticky; top: 0; height: 100vh; padding: 25px 17px 18px; display: flex; flex-direction: column; background: radial-gradient(ellipse at 5% 100%, rgba(23,166,152,.16), transparent 38%), linear-gradient(180deg, #102b45 0%, var(--navy) 72%); color: #dce7f1; }
+    .brand { display: flex; align-items: center; gap: 11px; padding: 2px 10px 30px; text-decoration: none; }
+    .brand-mark { width: 37px; height: 37px; display: block; border-radius: 11px; filter: drop-shadow(0 4px 9px rgba(12, 28, 46, .22)); }
+    .brand-copy { display: grid; gap: 0; }
+    .brand-name { color: white; font-size: 16px; font-weight: 740; letter-spacing: -.4px; line-height: 1.2; }
+    .brand-name span { color: #65d2c2; }
+    .brand-tagline { margin-top: 3px; color: #99b0c2; font-size: 8px; font-weight: 650; letter-spacing: .95px; text-transform: uppercase; }
+    .nav-label { margin: 4px 11px 9px; color: #8ea3b6; font-size: 10px; font-weight: 750; letter-spacing: 1.3px; text-transform: uppercase; }
+    .nav-links { display: grid; gap: 5px; }
+    .nav-link { position: relative; display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid transparent; border-radius: 10px; color: #bdcbd8; text-decoration: none; font-weight: 560; transition: .18s ease; }
+    .nav-link:hover { color: #fff; background: rgba(255,255,255,.06); }
+    .nav-link.active { border-color: rgba(105,210,194,.12); color: #fff; background: linear-gradient(90deg, rgba(23,166,152,.2), rgba(255,255,255,.065)); box-shadow: inset 2px 0 0 #42c3b1; }
+    .nav-icon { width: 18px; color: #8ba8be; text-align: center; font-size: 15px; }
+    .nav-link.active .nav-icon { color: #72ddcc; }
+    .sidebar-spacer { flex: 1; }
+    .sidebar-note { margin: 12px 4px; padding: 14px; border: 1px solid rgba(255,255,255,.12); border-radius: 13px; background: rgba(255,255,255,.045); }
+    .sidebar-note strong { display: block; margin-bottom: 5px; color: white; font-size: 12px; }
+    .sidebar-note p { margin: 0; color: #aebfce; font-size: 11px; line-height: 1.55; }
+    .side-foot { padding: 12px 10px 0; color: #91a5b7; font-size: 11px; }
+    .main-column { min-width: 0; }
+    .topbar { min-height: 65px; padding: 0 clamp(18px, 4vw, 52px); display: flex; align-items: center; justify-content: space-between; gap: 14px; border-bottom: 1px solid var(--line); background: rgba(255,255,255,.78); }
+    .crumb { color: var(--muted); font-size: 12px; }
+    .crumb strong { color: #344251; font-weight: 650; }
+    .top-actions { display: flex; align-items: center; gap: 10px; }
+    .session-pill { display: inline-flex; align-items: center; gap: 7px; max-width: min(42vw, 300px); overflow: hidden; padding: 6px 10px; border: 1px solid var(--line); border-radius: 999px; background: #fff; color: #526171; font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+    .session-dot { width: 7px; height: 7px; flex: 0 0 7px; border-radius: 50%; background: #a0abb6; }
+    .session-dot.online { background: #20a36b; box-shadow: 0 0 0 3px #e4f5ed; }
+    .icon-btn, .quiet-btn, .primary-btn, .outline-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 1px solid transparent; border-radius: 9px; cursor: pointer; font-weight: 650; transition: .16s ease; }
+    .icon-btn { width: 34px; height: 34px; background: #fff; border-color: var(--line); color: #596a7a; }
+    .icon-btn:hover, .outline-btn:hover { border-color: #cbd5df; background: #f8fafc; }
+    .quiet-btn { padding: 8px 12px; background: transparent; color: #596a7a; }
+    .quiet-btn:hover { background: #eef2f6; }
+    .primary-btn { padding: 9px 13px; background: linear-gradient(135deg, #3978e7, #2864cf); color: white; box-shadow: 0 4px 10px rgba(35,104,216,.2); }
+    .primary-btn:hover { background: linear-gradient(135deg, #286edc, #1c58bb); transform: translateY(-1px); }
+    .primary-btn:disabled, .outline-btn:disabled, button:disabled { cursor: not-allowed; opacity: .5; transform: none; }
+    .outline-btn { padding: 8px 11px; border-color: var(--line); background: #fff; color: #465565; }
+    .danger-btn { color: var(--red); }
+    .page-wrap { width: min(1320px, 100%); margin: 0 auto; padding: 34px clamp(18px, 4vw, 52px) 52px; }
+    .eyebrow { margin: 0 0 7px; color: #168f84; font-size: 10px; font-weight: 800; letter-spacing: 1.55px; text-transform: uppercase; }
+    .welcome-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 24px; }
+    h1, h2, h3, p { margin-top: 0; }
+    h1 { margin-bottom: 6px; font-size: clamp(26px, 3vw, 34px); font-weight: 740; letter-spacing: -1.1px; line-height: 1.17; }
+    .subtitle { margin-bottom: 0; color: var(--muted); font-size: 13px; }
+    .today { color: #788492; font-size: 12px; white-space: nowrap; }
+    .overview { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 13px; margin-bottom: 19px; }
+    .metric { min-height: 107px; padding: 17px 18px; border: 1px solid var(--line); border-top: 2px solid #d3e3ef; border-radius: 13px; background: var(--paper); box-shadow: 0 2px 9px rgba(22,37,54,.025); transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease; }
+    .metric:nth-child(1) { border-top-color: var(--blue); }
+    .metric:nth-child(2) { border-top-color: var(--teal); }
+    .metric:nth-child(3) { border-top-color: #68a6e8; }
+    .metric:nth-child(4) { border-top-color: #e7a36a; }
+    .metric:hover { transform: translateY(-2px); border-color: #d7e3eb; box-shadow: 0 8px 22px rgba(22,37,54,.06); }
+    .metric-label { color: var(--muted); font-size: 11px; font-weight: 580; }
+    .metric-value { margin-top: 9px; font-size: 27px; font-weight: 730; letter-spacing: -.75px; line-height: 1; }
+    .metric-foot { margin-top: 8px; color: #8b96a1; font-size: 10px; }
+    .status-strip { display: flex; align-items: center; flex-wrap: wrap; gap: 9px; margin-bottom: 26px; padding: 11px 14px; border: 1px solid var(--line); border-radius: 11px; background: #fff; color: #697786; font-size: 11px; }
+    .status-title { margin-right: 4px; color: #3c4c5b; font-weight: 700; }
+    .service-status { display: inline-flex; align-items: center; gap: 6px; margin-right: 10px; }
+    .status-light { width: 7px; height: 7px; border-radius: 50%; background: #a0abb6; }
+    .status-light.UP { background: #1ca16a; }
+    .status-light.DOWN { background: #d3575c; }
+    .status-light.checking { background: #dfaa46; animation: pulse 1.2s infinite; }
+    @keyframes pulse { 50% { opacity: .4; } }
+    .status-note { margin-left: auto; color: #8a95a0; }
+    .content-grid { display: grid; grid-template-columns: minmax(0, 1fr) 310px; align-items: start; gap: 18px; }
+    .primary-column, .rail { min-width: 0; display: grid; gap: 18px; }
+    .panel { overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper); box-shadow: var(--shadow); }
+    .panel-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; padding: 20px 21px 15px; }
+    .panel-head h2 { margin: 0; font-size: 16px; font-weight: 710; letter-spacing: -.28px; }
+    .panel-desc { margin: 4px 0 0; color: #84909d; font-size: 11px; }
+    .count-badge { min-width: 27px; padding: 3px 8px; border-radius: 999px; background: #f0f3f7; color: #687888; font-size: 10px; font-weight: 700; text-align: center; }
+    .article-tools { display: flex; align-items: center; gap: 8px; padding: 0 21px 15px; }
+    .search-wrap { position: relative; flex: 1; min-width: 130px; }
+    .search-wrap span { position: absolute; top: 50%; left: 11px; color: #96a1ad; transform: translateY(-50%); }
+    .control { width: 100%; height: 36px; padding: 0 10px; border: 1px solid #e3e8ed; border-radius: 8px; background: #fbfcfd; color: #334252; }
+    .search-wrap .control { padding-left: 32px; }
+    .control::placeholder, textarea::placeholder { color: #a0aab4; }
+    .article-list { display: grid; }
+    .article-card { padding: 17px 21px 18px; border-top: 1px solid #eef1f4; transition: background .15s ease; }
+    .article-card:hover { background: #fcfdff; }
+    .article-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 7px; color: #84909b; font-size: 10px; }
+    .category-tag { padding: 3px 7px; border-radius: 5px; background: #eaf7f5; color: #197c73; font-weight: 680; }
+    .meta-sep { color: #c4ccd4; }
+    .article-title { max-width: 760px; margin: 0 0 6px; font-size: 15px; font-weight: 690; letter-spacing: -.22px; line-height: 1.38; }
+    .article-title a { text-decoration: none; }
+    .article-title a:hover { color: var(--blue); }
+    .article-excerpt { display: -webkit-box; overflow: hidden; max-width: 780px; margin: 0; color: #687685; font-size: 12px; line-height: 1.58; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+    .article-actions { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
+    .article-actions a { color: #2866c2; font-size: 11px; font-weight: 680; text-decoration: none; }
+    .article-actions a:hover { text-decoration: underline; }
+    .text-btn { padding: 4px 8px; border: 0; border-radius: 6px; background: transparent; color: #586b7e; font-size: 10px; font-weight: 680; cursor: pointer; }
+    .text-btn:hover { background: #f0f4f8; color: var(--blue); }
+    .summary-box { display: none; margin: 0 21px 16px; padding: 13px 14px; border: 1px solid #dbe9ff; border-radius: 10px; background: #f5f9ff; color: #394e66; font-size: 12px; white-space: pre-wrap; }
+    .summary-box strong { display: block; margin-bottom: 5px; color: #245b9e; font-size: 10px; letter-spacing: .55px; text-transform: uppercase; }
+    .empty-state { padding: 30px 20px; color: #81909d; font-size: 12px; text-align: center; }
+    .empty-state strong { display: block; margin-bottom: 4px; color: #435364; font-size: 13px; }
+    .community-body { padding: 0 20px 19px; }
+    .community-list { display: grid; gap: 0; }
+    .community-item { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 12px 1px; border-top: 1px solid #eef1f4; }
+    .community-title { margin: 0 0 3px; color: #314151; font-size: 12px; font-weight: 660; }
+    .community-snippet { margin: 0; color: #82909e; font-size: 11px; }
+    .status-pill { padding: 3px 7px; border-radius: 999px; background: #e9f7ef; color: #228052; font-size: 9px; font-weight: 740; letter-spacing: .3px; }
+    .compose { margin-top: 14px; padding-top: 15px; border-top: 1px solid #eef1f4; }
+    .compose label, .auth-form label { display: block; margin: 0 0 5px; color: #536171; font-size: 10px; font-weight: 700; }
+    .compose .control, .auth-form .control { margin-bottom: 10px; }
+    textarea.control { height: auto; min-height: 88px; padding-top: 9px; resize: vertical; }
+    .compose-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .compose-hint { color: #8995a1; font-size: 10px; }
+    .rail-card { padding: 18px; }
+    .rail-card h2 { margin: 0; font-size: 14px; font-weight: 710; letter-spacing: -.15px; }
+    .rail-sub { margin: 4px 0 13px; color: #84909c; font-size: 10px; }
+    .account-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; margin-bottom: 15px; padding: 3px; border-radius: 8px; background: #f0f3f6; }
+    .account-tab { padding: 7px 8px; border: 0; border-radius: 6px; background: transparent; color: #74818e; font-size: 10px; font-weight: 700; cursor: pointer; }
+    .account-tab.active { background: white; color: #2a3948; box-shadow: 0 1px 3px rgba(16,31,46,.1); }
+    .auth-form { display: grid; }
+    .auth-form .primary-btn { width: 100%; margin-top: 2px; }
+    .auth-message { min-height: 17px; margin: 9px 0 0; color: #778492; font-size: 10px; }
+    .auth-message.error { color: var(--red); }
+    .auth-message.success { color: var(--green); }
+    .role-field { display: none; }
+    .account-privacy { margin: 12px 0 0; color: #98a2ac; font-size: 9px; line-height: 1.5; }
+    .account-signed { display: none; padding: 12px; border-radius: 10px; background: #f3f8f5; }
+    .account-signed strong { display: block; margin-bottom: 2px; color: #2c5643; font-size: 12px; overflow-wrap: anywhere; }
+    .account-signed p { margin: 0 0 10px; color: #71877b; font-size: 10px; }
+    .quick-links { display: grid; gap: 10px; }
+    .quick-link { display: flex; align-items: center; gap: 10px; color: #526272; font-size: 11px; text-decoration: none; }
+    .quick-link:hover { color: var(--blue); }
+    .quick-icon { width: 26px; height: 26px; display: grid; place-items: center; border-radius: 8px; background: #f0f5fa; color: #5b7793; }
+    .log-panel { margin-top: 18px; }
+    .log-toggle { display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 15px 19px; border: 0; background: #fff; color: #40505f; text-align: left; cursor: pointer; }
+    .log-toggle strong { font-size: 12px; }
+    .log-toggle span { color: #8b97a2; font-size: 10px; }
+    .log-content { display: none; overflow-x: auto; padding: 0 19px 16px; }
+    .log-content.open { display: block; }
+    .log-table { width: 100%; border-collapse: collapse; color: #6d7b88; font-size: 10px; }
+    .log-table th, .log-table td { padding: 8px 7px; border-bottom: 1px solid #eef1f4; text-align: left; white-space: nowrap; }
+    .log-table th { color: #9aa4ad; font-size: 9px; font-weight: 700; letter-spacing: .45px; text-transform: uppercase; }
+    .ok { color: var(--green); font-weight: 700; }
+    .bad { color: var(--red); font-weight: 700; }
+    footer { padding: 23px 0 0; color: #9aa4ad; font-size: 10px; text-align: center; }
+    .toast-region { position: fixed; right: 18px; bottom: 18px; z-index: 10; display: grid; gap: 8px; }
+    .toast { max-width: min(360px, calc(100vw - 36px)); padding: 11px 14px; border: 1px solid #dce4eb; border-radius: 10px; background: #fff; color: #344454; box-shadow: 0 10px 30px rgba(22,37,54,.14); font-size: 12px; animation: rise .2s ease-out; }
+    .toast.error { border-color: #f0d3d4; color: #9c4147; }
+    .toast.success { border-color: #d2ebdc; color: #276c49; }
+    @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; clip-path: inset(50%); border: 0; }
+    @media (max-width: 1040px) { .app-shell { grid-template-columns: 205px minmax(0, 1fr); } .content-grid { grid-template-columns: minmax(0, 1fr) 270px; } .overview { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 780px) { .app-shell { display: block; } .sidebar { position: sticky; z-index: 5; top: 0; width: 100%; height: auto; padding: 10px 15px; flex-direction: row; align-items: center; gap: 12px; } .brand { flex: 0 0 auto; padding: 0 4px; } .brand-mark { width: 31px; height: 31px; } .nav-label, .sidebar-spacer, .sidebar-note, .side-foot { display: none; } .nav-links { display: flex; overflow-x: auto; flex: 1; gap: 3px; } .nav-link { flex: 0 0 auto; gap: 7px; padding: 8px 9px; font-size: 11px; } .nav-icon { display: none; } .topbar { min-height: 53px; padding: 0 17px; } .page-wrap { padding-top: 25px; } .content-grid { grid-template-columns: 1fr; } .rail { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; } }
+    @media (max-width: 520px) { .topbar { gap: 8px; } .crumb { font-size: 10px; } .session-pill { max-width: 44vw; font-size: 10px; } .top-actions { gap: 4px; } .top-actions .quiet-btn { padding: 7px 8px; font-size: 10px; } .welcome-row { align-items: flex-start; flex-direction: column; gap: 9px; } .today { font-size: 10px; } .overview { gap: 9px; } .metric { min-height: 95px; padding: 13px; } .metric-value { font-size: 23px; } .status-strip { align-items: flex-start; } .status-note { width: 100%; margin-left: 0; } .panel-head { padding: 17px 15px 13px; } .article-tools { padding: 0 15px 12px; flex-wrap: wrap; } .search-wrap { flex-basis: 100%; } .article-tools select { flex: 1; } .article-card { padding: 15px; } .summary-box { margin-right: 15px; margin-left: 15px; } .community-body { padding: 0 15px 16px; } .rail { grid-template-columns: 1fr; } .page-wrap { padding-right: 14px; padding-left: 14px; } }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Main navigation">
+      <a class="brand" href="#top" aria-label="TechPulse home">
+        <svg class="brand-mark" viewBox="0 0 64 64" role="img" aria-label="TechPulse signal mark">
+          <defs>
+            <linearGradient id="markTile" x1="8" y1="5" x2="57" y2="61" gradientUnits="userSpaceOnUse"><stop stop-color="#163B5C"/><stop offset="1" stop-color="#0C2238"/></linearGradient>
+            <linearGradient id="markSignal" x1="10" y1="31" x2="53" y2="31" gradientUnits="userSpaceOnUse"><stop stop-color="#67E0D0"/><stop offset=".78" stop-color="#A8F5E8"/></linearGradient>
+            <filter id="markGlow" x="5" y="14" width="54" height="35"><feGaussianBlur stdDeviation="2.2"/></filter>
+          </defs>
+          <rect x="2" y="2" width="60" height="60" rx="18" fill="url(#markTile)"/>
+          <rect x="2.75" y="2.75" width="58.5" height="58.5" rx="17.25" stroke="#BDE8F0" stroke-opacity=".17" stroke-width="1.5"/>
+          <circle cx="32" cy="32" r="20" stroke="#6BD7CB" stroke-opacity=".12" stroke-width="1.5"/>
+          <path d="M10 33h10l5.1-11 7 22L39 27l4 6h11" stroke="#50D5C4" stroke-linecap="round" stroke-linejoin="round" stroke-width="6" opacity=".38" filter="url(#markGlow)"/>
+          <path d="M10 33h10l5.1-11 7 22L39 27l4 6h11" stroke="url(#markSignal)" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.2"/>
+          <circle cx="54" cy="33" r="3.2" fill="#FF887D"/><circle cx="54" cy="33" r="5.6" stroke="#FF887D" stroke-opacity=".23" stroke-width="1.3"/>
+        </svg>
+        <span class="brand-copy"><span class="brand-name">Tech<span>Pulse</span></span><span class="brand-tagline">News · Signal · Community</span></span>
+      </a>
+      <p class="nav-label">Workspace</p>
+      <nav class="nav-links">
+        <a class="nav-link active" href="#top"><span class="nav-icon">◫</span>Overview</a>
+        <a class="nav-link" href="#articles"><span class="nav-icon">▤</span>Technology news</a>
+        <a class="nav-link" href="#community"><span class="nav-icon">◎</span>Community</a>
+        <a class="nav-link" href="#system"><span class="nav-icon">⌁</span>System activity</a>
+      </nav>
+      <div class="sidebar-spacer"></div>
+      <div class="sidebar-note">
+        <strong>Stay curious.</strong>
+        <p>Fresh technology coverage, useful context, and ideas from the community.</p>
+      </div>
+      <div class="side-foot">Technology, in context · TechPulse</div>
+    </aside>
+
+    <div class="main-column" id="top">
+      <header class="topbar">
+        <div class="crumb">Workspace <span aria-hidden="true">/</span> <strong>Overview</strong></div>
+        <div class="top-actions">
+          <span class="session-pill" title="Account status"><i class="session-dot" id="sessionDot"></i><span id="who">Not signed in</span></span>
+          <button class="outline-btn" id="fetchBtn" type="button" onclick="fetchNews()" hidden>Fetch latest</button>
+          <button class="icon-btn" type="button" title="Refresh dashboard" aria-label="Refresh dashboard" onclick="refreshDashboard()">↻</button>
+          <button class="quiet-btn" type="button" id="topLogout" onclick="logout()" hidden>Sign out</button>
+        </div>
+      </header>
+
+      <main class="page-wrap">
+        <section class="welcome-row" aria-labelledby="welcomeTitle">
+          <div>
+            <p class="eyebrow">Your technology briefing</p>
+            <h1 id="welcomeTitle">Good to have you here.</h1>
+            <p class="subtitle">The latest stories and community insights, gathered in one place.</p>
+          </div>
+          <div class="today" id="todayLabel"></div>
+        </section>
+
+        <section class="overview" id="cards" aria-label="Live platform metrics">
+          <div class="metric"><div class="metric-label">All articles</div><div class="metric-value">—</div><div class="metric-foot">Across the platform</div></div>
+          <div class="metric"><div class="metric-label">Published articles</div><div class="metric-value">—</div><div class="metric-foot">Approved for readers</div></div>
+          <div class="metric"><div class="metric-label">Community insights</div><div class="metric-value">—</div><div class="metric-foot">Approved posts</div></div>
+          <div class="metric"><div class="metric-label">In review</div><div class="metric-value">—</div><div class="metric-foot">Community submissions</div></div>
+        </section>
+
+        <section class="status-strip" aria-label="Service health">
+          <span class="status-title">Platform health</span>
+          <span class="service-status"><i class="status-light checking" id="deliveryLight"></i>Delivery <strong id="deliveryStatus">Checking</strong></span>
+          <span class="service-status"><i class="status-light checking" id="ingestionLight"></i>Ingestion <strong id="ingestionStatus">Checking</strong></span>
+          <span class="status-note" id="statsNote">Live service checks refresh automatically.</span>
+        </section>
+
+        <div class="content-grid">
+          <div class="primary-column">
+            <section class="panel" id="articles" aria-labelledby="articlesTitle">
+              <div class="panel-head">
+                <div><h2 id="articlesTitle">Technology news</h2><p class="panel-desc">Recent stories from your approved sources.</p></div>
+                <span class="count-badge" id="articleCount">0</span>
+              </div>
+              <div class="article-tools">
+                <label class="search-wrap"><span aria-hidden="true">⌕</span><input class="control" id="search" type="search" placeholder="Search stories" aria-label="Search stories" oninput="renderArticles()"></label>
+                <label class="sr-only" for="categoryFilter">Filter by category</label>
+                <select class="control" id="categoryFilter" aria-label="Filter by category" onchange="renderArticles()"><option value="">All categories</option></select>
+                <label class="sr-only" for="sortOrder">Sort stories</label>
+                <select class="control" id="sortOrder" aria-label="Sort stories" onchange="renderArticles()"><option value="newest">Newest first</option><option value="oldest">Oldest first</option><option value="az">Title A–Z</option></select>
+                <button class="outline-btn" type="button" onclick="loadArticles()">Refresh</button>
+              </div>
+              <div class="article-list" id="articleBody" aria-live="polite"><div class="empty-state">Loading the latest stories…</div></div>
+              <div class="summary-box" id="summaryBox" role="status"><strong>AI quick read</strong><span id="summaryText"></span></div>
+            </section>
+
+            <section class="panel" id="community" aria-labelledby="communityTitle">
+              <div class="panel-head">
+                <div><h2 id="communityTitle">Community insights</h2><p class="panel-desc">Perspectives shared by TechPulse contributors.</p></div>
+                <span class="count-badge" id="postCount">0</span>
+              </div>
+              <div class="community-body">
+                <div class="community-list" id="postBody" aria-live="polite"><div class="empty-state">Loading community posts…</div></div>
+                <form class="compose" id="postForm" onsubmit="event.preventDefault(); submitPost()">
+                  <label for="postTitle">Share an insight</label>
+                  <input class="control" id="postTitle" placeholder="Give your post a clear title" maxlength="180" required>
+                  <label class="sr-only" for="postContent">Post content</label>
+                  <textarea class="control" id="postContent" placeholder="What have you learned, noticed, or built?" rows="3" required></textarea>
+                  <div class="compose-foot"><span class="compose-hint" id="postHint">Sign in as a contributor to publish.</span><button class="primary-btn" id="postBtn" type="submit" disabled>Submit for review <span aria-hidden="true">→</span></button></div>
+                </form>
+              </div>
+            </section>
+          </div>
+
+          <aside class="rail" aria-label="Account and helpful links">
+            <section class="panel rail-card" id="account" aria-labelledby="accountTitle">
+              <div id="accountForms">
+                <h2 id="accountTitle">Welcome to TechPulse</h2>
+                <p class="rail-sub">Sign in to join the conversation.</p>
+                <div class="account-tabs" role="tablist" aria-label="Account action">
+                  <button class="account-tab active" id="loginTab" type="button" role="tab" aria-selected="true" onclick="setAccountMode('login')">Sign in</button>
+                  <button class="account-tab" id="registerTab" type="button" role="tab" aria-selected="false" onclick="setAccountMode('register')">Create account</button>
+                </div>
+                <form class="auth-form" id="authForm" onsubmit="event.preventDefault(); submitAccount()">
+                  <div id="usernameField" hidden><label for="username">Name</label><input class="control" id="username" autocomplete="name" placeholder="Your name" maxlength="80"></div>
+                  <label for="email">Email</label><input class="control" id="email" type="email" autocomplete="email" placeholder="you@example.com" required>
+                  <label for="password">Password</label><input class="control" id="password" type="password" autocomplete="current-password" placeholder="Your password" required>
+                  <div class="role-field" id="roleField"><label for="roleSel">Community role</label><select class="control" id="roleSel"><option value="READER">Reader</option><option value="CONTRIBUTOR">Contributor</option></select></div>
+                  <button class="primary-btn" id="authSubmit" type="submit">Sign in <span aria-hidden="true">→</span></button>
+                  <p class="auth-message" id="authMessage" aria-live="polite"></p>
+                </form>
+                <p class="account-privacy">Your session stays in this browser tab. Never share your password.</p>
+              </div>
+              <div class="account-signed" id="accountSigned">
+                <strong id="signedEmail"></strong><p id="signedRole"></p>
+                <button class="outline-btn danger-btn" type="button" onclick="logout()">Sign out</button>
+              </div>
+            </section>
+
+            <section class="panel rail-card">
+              <h2>Quick links</h2><p class="rail-sub">Explore the platform.</p>
+              <div class="quick-links">
+                <a class="quick-link" href="#articles"><span class="quick-icon">▤</span>Browse the latest news</a>
+                <a class="quick-link" href="#community"><span class="quick-icon">◎</span>Read community insights</a>
+                <a class="quick-link" href="/swagger-ui/index.html" target="_blank" rel="noopener noreferrer"><span class="quick-icon">⌘</span>API documentation <span aria-hidden="true">↗</span></a>
+              </div>
+            </section>
+          </aside>
+        </div>
+
+        <section class="panel log-panel" id="system" aria-labelledby="activityTitle">
+          <button class="log-toggle" id="logToggle" type="button" aria-expanded="false" aria-controls="logContent" onclick="toggleLog()"><strong id="activityTitle">System activity</strong><span id="logHint">Recent API requests · Show</span></button>
+          <div class="log-content" id="logContent">
+            <table class="log-table"><thead><tr><th>Time</th><th>Method</th><th>Endpoint</th><th>Status</th><th>Duration</th></tr></thead><tbody id="logBody"></tbody></table>
+            <div class="empty-state" id="logEmpty">API activity will appear here as you use the dashboard.</div>
+          </div>
+        </section>
+        <footer>TechPulse · Technology, in context</footer>
+      </main>
+    </div>
+  </div>
+  <div class="toast-region" id="toastRegion" aria-live="polite" aria-atomic="true"></div>
+
+  <script>
+    let token = sessionStorage.getItem("tp_token");
+    let role = sessionStorage.getItem("tp_role");
+    let email = sessionStorage.getItem("tp_email");
+    let articles = [];
+    let accountMode = "login";
+    const $ = id => document.getElementById(id);
+
+    function setToday() {
+      $("todayLabel").textContent = new Intl.DateTimeFormat(undefined, { weekday: "long", month: "long", day: "numeric" }).format(new Date());
+    }
+
+    function toast(message, type) {
+      const item = document.createElement("div");
+      item.className = "toast" + (type ? " " + type : "");
+      item.textContent = message;
+      $("toastRegion").append(item);
+      window.setTimeout(() => item.remove(), 3800);
+    }
+
+    function addLog(method, path, status, ms) {
+      const tr = document.createElement("tr");
+      const good = typeof status === "number" && status < 400;
+      [new Date().toLocaleTimeString(), method, path, status, ms + " ms"].forEach((value, index) => {
+        const td = document.createElement("td");
+        td.textContent = value;
+        if (index === 3) td.className = good ? "ok" : "bad";
+        tr.append(td);
+      });
+      const body = $("logBody");
+      body.prepend(tr);
+      while (body.children.length > 15) body.removeChild(body.lastChild);
+      $("logEmpty").hidden = body.children.length > 0;
+    }
+
+    async function call(method, path, body, auth) {
+      const headers = { "Content-Type": "application/json" };
+      if (auth && token) headers.Authorization = "Bearer " + token;
+      const started = performance.now();
+      try {
+        const response = await fetch(path, { method, headers, body: body == null ? undefined : JSON.stringify(body) });
+        const raw = await response.text();
+        let data = raw;
+        try { data = raw ? JSON.parse(raw) : null; } catch (_) { /* plain text API response */ }
+        addLog(method, path, response.status, Math.round(performance.now() - started));
+        return { ok: response.ok, status: response.status, data };
+      } catch (_) {
+        addLog(method, path, "NETWORK ERROR", Math.round(performance.now() - started));
+        return { ok: false, status: 0, data: null };
+      }
+    }
+
+    function errorText(result, fallback) {
+      if (result.status === 0) return "Could not reach TechPulse. Check that the server is running, then try again.";
+      if (result.data && typeof result.data === "object") return result.data.message || result.data.detail || fallback + " (" + result.status + ")";
+      return typeof result.data === "string" && result.data ? result.data : fallback + " (" + result.status + ")";
+    }
+
+    function updateAuthUI() {
+      const signedIn = Boolean(token && email && role);
+      $("who").textContent = signedIn ? email + " · " + role : "Not signed in";
+      $("sessionDot").classList.toggle("online", signedIn);
+      $("topLogout").hidden = !signedIn;
+      $("fetchBtn").hidden = role !== "ADMIN";
+      $("accountForms").style.display = signedIn ? "none" : "block";
+      $("accountSigned").style.display = signedIn ? "block" : "none";
+      if (signedIn) {
+        $("signedEmail").textContent = email;
+        $("signedRole").textContent = role.charAt(0) + role.slice(1).toLowerCase() + " account";
+      }
+      const mayPost = role === "CONTRIBUTOR" || role === "ADMIN";
+      $("postBtn").disabled = !mayPost;
+      $("postHint").textContent = mayPost ? "Your post will be reviewed before publication." : signedIn ? "A contributor or admin account is needed to publish." : "Sign in as a contributor to publish.";
+    }
+
+    function setAccountMode(mode) {
+      accountMode = mode;
+      const registering = mode === "register";
+      $("loginTab").classList.toggle("active", !registering);
+      $("registerTab").classList.toggle("active", registering);
+      $("loginTab").setAttribute("aria-selected", String(!registering));
+      $("registerTab").setAttribute("aria-selected", String(registering));
+      $("usernameField").hidden = !registering;
+      $("roleField").style.display = registering ? "block" : "none";
+      $("username").required = registering;
+      $("password").autocomplete = registering ? "new-password" : "current-password";
+      $("authSubmit").innerHTML = registering ? "Create account <span aria-hidden=\"true\">→</span>" : "Sign in <span aria-hidden=\"true\">→</span>";
+      $("authMessage").textContent = "";
+      $("authMessage").className = "auth-message";
+    }
+
+    async function submitAccount() {
+      const registering = accountMode === "register";
+      const payload = { email: $("email").value.trim(), password: $("password").value };
+      let path = "/api/auth/login";
+      if (registering) {
+        path = "/api/auth/register";
+        payload.username = $("username").value.trim();
+        payload.role = $("roleSel").value;
+      }
+      $("authSubmit").disabled = true;
+      $("authMessage").textContent = registering ? "Creating your account…" : "Signing you in…";
+      const result = await call("POST", path, payload);
+      $("authSubmit").disabled = false;
+      if (!result.ok || !result.data || !result.data.token) {
+        $("authMessage").textContent = errorText(result, registering ? "Could not create account" : "Could not sign in");
+        $("authMessage").className = "auth-message error";
+        return;
+      }
+      token = result.data.token;
+      role = result.data.role;
+      email = payload.email;
+      sessionStorage.setItem("tp_token", token);
+      sessionStorage.setItem("tp_role", role);
+      sessionStorage.setItem("tp_email", email);
+      $("password").value = "";
+      updateAuthUI();
+      toast(registering ? "Your TechPulse account is ready." : "You’re signed in.", "success");
+    }
+
+    function logout() {
+      token = role = email = null;
+      sessionStorage.removeItem("tp_token");
+      sessionStorage.removeItem("tp_role");
+      sessionStorage.removeItem("tp_email");
+      $("password").value = "";
+      updateAuthUI();
+      toast("You have signed out.");
+    }
+
+    function setService(key, value) {
+      const status = value === "UP" ? "UP" : value === "DOWN" ? "DOWN" : "checking";
+      $(key + "Status").textContent = status === "checking" ? "Checking" : status;
+      $(key + "Light").className = "status-light " + status;
+    }
+
+    function metricCard(label, value, foot) {
+      const card = document.createElement("div"); card.className = "metric";
+      const title = document.createElement("div"); title.className = "metric-label"; title.textContent = label;
+      const amount = document.createElement("div"); amount.className = "metric-value"; amount.textContent = Number(value || 0).toLocaleString();
+      const note = document.createElement("div"); note.className = "metric-foot"; note.textContent = foot;
+      card.append(title, amount, note); return card;
+    }
+
+    async function loadStats() {
+      const result = await call("GET", "/api/stats");
+      if (!result.ok) {
+        setService("delivery", "DOWN");
+        setService("ingestion", "DOWN");
+        $("statsNote").textContent = result.status === 0 ? "The service could not be reached. Check the local server." : "Live status is temporarily unavailable.";
+        return;
+      }
+      const stats = result.data || {};
+      setService("delivery", stats.deliveryService);
+      setService("ingestion", stats.ingestionService);
+      $("cards").replaceChildren(
+        metricCard("All articles", stats.totalArticles, "Across the platform"),
+        metricCard("Published articles", stats.approvedArticles, "Approved for readers"),
+        metricCard("Community insights", stats.approvedCommunityPosts, "Approved posts"),
+        metricCard("In review", stats.pendingCommunityPosts, "Community submissions")
+      );
+      if (stats.ingestionService === "DOWN") {
+        $("statsNote").textContent = "Ingestion may be waking from sleep. Refresh in a moment to check again.";
+      } else {
+        $("statsNote").textContent = "Last checked " + new Date(stats.checkedAt || Date.now()).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+      }
+    }
+
+    function safeDate(value) {
+      if (!value) return "Date unavailable";
+      const parsed = new Date(value);
+      return Number.isNaN(parsed.getTime()) ? String(value).slice(0, 10) : new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric", year: "numeric" }).format(parsed);
+    }
+
+    function createArticleCard(article) {
+      const card = document.createElement("article"); card.className = "article-card";
+      const meta = document.createElement("div"); meta.className = "article-meta";
+      const category = article.category && article.category.name;
+      if (category) { const tag = document.createElement("span"); tag.className = "category-tag"; tag.textContent = category; meta.append(tag); }
+      const source = document.createElement("span"); source.textContent = article.source && article.source.name ? article.source.name : "TechPulse";
+      const sep = document.createElement("span"); sep.className = "meta-sep"; sep.textContent = "·";
+      const date = document.createElement("time"); date.textContent = safeDate(article.publishedAt); if (article.publishedAt) date.dateTime = article.publishedAt;
+      meta.append(source, sep, date);
+      const title = document.createElement("h3"); title.className = "article-title";
+      if (article.url) { const link = document.createElement("a"); link.href = article.url; link.target = "_blank"; link.rel = "noopener noreferrer"; link.textContent = article.title || "Untitled story"; title.append(link); }
+      else title.textContent = article.title || "Untitled story";
+      const excerpt = document.createElement("p"); excerpt.className = "article-excerpt"; excerpt.textContent = article.summary || "Open the original story for the full report.";
+      const actions = document.createElement("div"); actions.className = "article-actions";
+      if (article.url) { const read = document.createElement("a"); read.href = article.url; read.target = "_blank"; read.rel = "noopener noreferrer"; read.textContent = "Read original ↗"; actions.append(read); }
+      const summary = document.createElement("button"); summary.className = "text-btn"; summary.type = "button"; summary.textContent = "AI quick read"; summary.addEventListener("click", () => summarise(article.id)); actions.append(summary);
+      card.append(meta, title, excerpt, actions); return card;
+    }
+
+    function renderArticles() {
+      const query = $("search").value.trim().toLocaleLowerCase();
+      const chosenCategory = $("categoryFilter").value;
+      const order = $("sortOrder").value;
+      const filtered = articles.filter(article => {
+        const haystack = [article.title, article.summary, article.source && article.source.name, article.category && article.category.name].filter(Boolean).join(" ").toLocaleLowerCase();
+        return haystack.includes(query) && (!chosenCategory || (article.category && article.category.name) === chosenCategory);
+      });
+      filtered.sort((a, b) => {
+        if (order === "az") return String(a.title || "").localeCompare(String(b.title || ""));
+        const delta = String(b.publishedAt || "").localeCompare(String(a.publishedAt || ""));
+        return order === "oldest" ? -delta : delta;
+      });
+      $("articleCount").textContent = filtered.length + (filtered.length === 1 ? " story" : " stories");
+      const list = $("articleBody"); list.replaceChildren();
+      if (!filtered.length) {
+        const empty = document.createElement("div"); empty.className = "empty-state";
+        const strong = document.createElement("strong"); strong.textContent = articles.length ? "No stories match those filters." : "No stories are available yet.";
+        const detail = document.createElement("span"); detail.textContent = articles.length ? "Try another search or category." : "Refresh later to check for newly approved articles.";
+        empty.append(strong, detail); list.append(empty); return;
+      }
+      filtered.slice(0, 30).forEach(article => list.append(createArticleCard(article)));
+    }
+
+    async function loadArticles() {
+      const result = await call("GET", "/api/articles/approved");
+      if (!result.ok || !Array.isArray(result.data)) {
+        $("articleBody").replaceChildren();
+        const empty = document.createElement("div"); empty.className = "empty-state";
+        const strong = document.createElement("strong"); strong.textContent = "Stories could not be loaded.";
+        const detail = document.createElement("span"); detail.textContent = errorText(result, "Try refreshing the dashboard");
+        empty.append(strong, detail); $("articleBody").append(empty); return;
+      }
+      articles = result.data.slice();
+      const filter = $("categoryFilter");
+      const selected = filter.value;
+      const categories = [...new Set(articles.map(item => item.category && item.category.name).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+      filter.replaceChildren(new Option("All categories", ""));
+      categories.forEach(name => filter.add(new Option(name, name)));
+      if (categories.includes(selected)) filter.value = selected;
+      renderArticles();
+    }
+
+    async function summarise(id) {
+      $("summaryBox").style.display = "block";
+      $("summaryText").textContent = "Creating a concise summary…";
+      const result = await call("GET", "/api/articles/" + encodeURIComponent(id) + "/summary");
+      $("summaryText").textContent = result.ok ? (typeof result.data === "string" ? result.data : JSON.stringify(result.data)) : errorText(result, "AI summary is unavailable");
+      $("summaryBox").scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    async function loadPosts() {
+      const result = await call("GET", "/api/community-posts");
+      const list = $("postBody"); list.replaceChildren();
+      if (!result.ok || !Array.isArray(result.data)) {
+        const empty = document.createElement("div"); empty.className = "empty-state"; empty.textContent = "Community posts could not be loaded."; list.append(empty); return;
+      }
+      $("postCount").textContent = result.data.length + (result.data.length === 1 ? " post" : " posts");
+      if (!result.data.length) {
+        const empty = document.createElement("div"); empty.className = "empty-state";
+        const strong = document.createElement("strong"); strong.textContent = "The community board is ready for its first story.";
+        const detail = document.createElement("span"); detail.textContent = "Contributor submissions appear here after admin approval.";
+        empty.append(strong, detail); list.append(empty); return;
+      }
+      result.data.slice(0, 8).forEach(post => {
+        const item = document.createElement("article"); item.className = "community-item";
+        const text = document.createElement("div");
+        const title = document.createElement("h3"); title.className = "community-title"; title.textContent = post.title || "Untitled post";
+        const snippet = document.createElement("p"); snippet.className = "community-snippet"; snippet.textContent = post.content || "Community insight";
+        text.append(title, snippet);
+        const badge = document.createElement("span"); badge.className = "status-pill"; badge.textContent = post.status || "APPROVED";
+        item.append(text, badge); list.append(item);
+      });
+    }
+
+    async function submitPost() {
+      if (!token || (role !== "CONTRIBUTOR" && role !== "ADMIN")) { toast("Sign in with a contributor account to submit a post.", "error"); return; }
+      const title = $("postTitle").value.trim(); const content = $("postContent").value.trim();
+      if (!title || !content) { toast("Add a title and some content first.", "error"); return; }
+      $("postBtn").disabled = true;
+      const result = await call("POST", "/api/community-posts", { title, content }, true);
+      $("postBtn").disabled = false;
+      if (!result.ok) { toast(errorText(result, "Your post could not be submitted"), "error"); return; }
+      $("postForm").reset(); toast("Submitted. Your post is pending admin review.", "success"); loadStats();
+    }
+
+    async function fetchNews() {
+      if (role !== "ADMIN") { toast("Admin access is required to start ingestion.", "error"); return; }
+      const result = await call("POST", "/api/articles/fetch", null, true);
+      if (!result.ok) { toast(errorText(result, "News ingestion could not be started"), "error"); return; }
+      toast("News ingestion started.", "success"); window.setTimeout(refreshDashboard, 1200);
+    }
+
+    async function refreshDashboard() {
+      await Promise.all([loadStats(), loadArticles(), loadPosts()]);
+      toast("Dashboard refreshed.", "success");
+    }
+
+    function toggleLog() {
+      const open = $("logContent").classList.toggle("open");
+      $("logToggle").setAttribute("aria-expanded", String(open));
+      $("logHint").textContent = "Recent API requests · " + (open ? "Hide" : "Show");
+    }
+
+    setToday();
+    updateAuthUI();
+    loadStats(); loadArticles(); loadPosts();
+    window.setInterval(loadStats, 30000);
+  </script>
+</body>
+</html>
+
+

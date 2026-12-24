@@ -1,217 +1,256 @@
-<div align="center">
+# News Delivery Service
 
-# News Delivery Service 📡
-### User-Facing REST APIs & AI Summarization Microservice for TechPulse
-
-[![Java](https://img.shields.io/badge/Java-17-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)](https://openjdk.org/projects/jdk/17/)
-[![Spring Boot](https://img.shields.io/badge/Spring_Boot-3.5-6DB33F?style=for-the-badge&logo=springboot&logoColor=white)](https://spring.io/projects/spring-boot)
-[![Spring Security](https://img.shields.io/badge/Spring_Security-6_JWT-6DB33F?style=for-the-badge&logo=springsecurity&logoColor=white)](https://spring.io/projects/spring-security)
-[![Spring AI](https://img.shields.io/badge/Spring_AI-DeepSeek_r1-4F46E5?style=for-the-badge&logo=openai&logoColor=white)](https://spring.io/projects/spring-ai)
-[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Neon_Cloud-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)](https://neon.tech/)
-[![Docker](https://img.shields.io/badge/Docker-Containerized-2496ED?style=for-the-badge&logo=docker&logoColor=white)](https://www.docker.com/)
-[![Render](https://img.shields.io/badge/Render-Deployed-46E3B7?style=for-the-badge&logo=render&logoColor=black)](https://render.com/)
-
-<p align="center">
-  The core user-facing REST microservice for the <b><a href="https://github.com/priyagupta35/techpulse">TechPulse</a></b> platform.<br/>
-  Delivers secured endpoints for article consumption, community moderation, stateless <b>JWT authentication & RBAC</b>, and integrates <b>Spring AI</b> with local LLMs (DeepSeek via Ollama) for real-time article briefings.
-</p>
+User-facing REST API, RBAC security gateway, platform statistics, and Spring AI / RAG microservice for the **TechPulse** news platform.
 
 ---
 
-</div>
-
-## 🌐 Live Cloud Deployment
-
-| Component | Endpoint | Status |
-| :--- | :--- | :--- |
-| **Live Base URL** | [`https://news-delivery-service.onrender.com`](https://news-delivery-service.onrender.com) | `200 OK` |
-| **Public Articles Feed** | [`GET https://news-delivery-service.onrender.com/api/articles`](https://news-delivery-service.onrender.com/api/articles) | `200 OK` |
-| **Approved Community Posts**| [`GET https://news-delivery-service.onrender.com/api/community-posts`](https://news-delivery-service.onrender.com/api/community-posts) | `200 OK` |
-
-> ℹ️ **Note:** Hosted on Render Free Tier. Services spin down after inactivity and may require 30–60 seconds on the initial wake-up request.
-
----
-
-## 📌 Role in the TechPulse Ecosystem
+## Architecture Overview
 
 ```
+  Client / Web Dashboard (/)
+             │
+             │ HTTP / Bearer JWT
+             ▼
+  ┌──────────────────────────────────────────────────────────┐
+  │            News Delivery Service (Port 8080)             │
+  │  • Spring Security 6 + Stateless JWT Auth & RBAC         │
+  │  • REST Controllers → Services → JPA Repositories        │
+  │  • Spring AI Summarization + RAG (Embeddings + QA)       │
+  │  • OpenAPI / Swagger UI (/swagger-ui/index.html)         │
+  └────────────┬─────────────────────────────┬───────────────┘
+               │                             │
+               │ JDBC / JPA                  │ POST /api/ingestion/fetch
+               ▼                             ▼
+  ┌─────────────────────────┐   ┌────────────────────────────┐
+  │ PostgreSQL (Neon Cloud) │   │   News Ingestion Service   │
+  │  (Shared Articles DB +  │   │         (Port 8081)        │
+  │   article_embeddings)   │   └────────────────────────────┘
+  └─────────────────────────┘
+               ▲
+               │ HTTP (Chat & Embeddings)
   ┌─────────────────────────┐
-  │   Client Apps / Web     │
-  └────────────┬────────────┘
-               │ Bearer JWT Token / HTTP
-               ▼
-  ┌─────────────────────────────────────────────────────────┐
-  │            News Delivery Service (Port 8080)            │  <-- THIS SERVICE
-  │   • Stateless Authentication & RBAC Filter Chain        │
-  │   • Public & Protected REST Controllers                 │
-  │   • AI Summarisation via Spring AI (DeepSeek LLM)       │
-  └────────────┬───────────────────────────────┬────────────┘
-               │ (reads & writes)              │ Inter-service REST
-               ▼                               ▼
-  ┌─────────────────────────┐     ┌─────────────────────────┐
-  │  PostgreSQL (Neon Cloud)│     │  News Ingestion Service │
-  │    (Shared Data Layer)  │     │       (Port 8081)       │
-  └─────────────────────────┘     └─────────────────────────┘
-```
-
-The News Delivery Service serves as the user-facing application boundary:
-- **Stateless Authentication:** Manages user registration and login, generating cryptographically verified JWT tokens.
-- **Role Enforcement:** Enforces endpoint access across `READER`, `CONTRIBUTOR`, and `ADMIN` tiers.
-- **Inter-Service Orchestration:** When an administrator triggers news ingestion (`POST /api/articles/fetch`), this service issues an HTTP REST call to the internal [News Ingestion Service](https://github.com/priyagupta35/news-ingestion-service).
-- **Intelligent Summarisation:** Uses Spring AI's `ChatClient` abstraction to summarize lengthy technology articles on demand.
-
----
-
-## 🤖 AI Summarisation (Spring AI + DeepSeek)
-
-Through the `AiSummaryController` (`GET /api/articles/{id}/summary`), clients can request an executive summary of any article:
-
-```
-Article Title + Content
-          ↓
-AiSummaryService.summariseArticle()
-          ↓
-ChatClient.prompt()
-          ↓
-Ollama (DeepSeek-r1:1.5b Model)
-          ↓
-Concise 2–3 sentence executive briefing returned to client
+  │  Ollama LLM Server      │
+  │  (Chat + Embed Models)  │
+  └─────────────────────────┘
 ```
 
 ---
 
-## 🔌 Complete API Specification
+## Technology Stack
 
-### 1. Authentication (`/api/auth`)
-| Method | Endpoint | Description | Access |
-| :--- | :--- | :--- | :--- |
-| `POST` | `/api/auth/register` | Register a new account (`username`, `email`, `password`, `role`) | Public |
-| `POST` | `/api/auth/login` | Authenticate with credentials and receive a JWT Bearer token | Public |
-
-### 2. Articles (`/api/articles`)
-| Method | Endpoint | Description | Access |
-| :--- | :--- | :--- | :--- |
-| `GET` | `/api/articles` | Retrieve all technology articles | Public |
-| `GET` | `/api/articles/{id}` | Retrieve specific article by database ID | Public |
-| `GET` | `/api/articles/approved` | Retrieve all verified approved articles | Public |
-| `GET` | `/api/articles/category/{categoryId}` | Filter articles by category | Public |
-| `GET` | `/api/articles/{id}/summary` | Generate real-time AI summary with DeepSeek | Public |
-| `POST` | `/api/articles` | Manually submit an article | Authenticated |
-| `POST` | `/api/articles/fetch` | Triggers News Ingestion Service via REST | `ROLE_ADMIN` |
-| `DELETE` | `/api/articles/{id}` | Permanently remove an article | `ROLE_ADMIN` |
-
-### 3. Community Insights (`/api/community-posts`)
-| Method | Endpoint | Description | Access |
-| :--- | :--- | :--- | :--- |
-| `GET` | `/api/community-posts` | Retrieve all approved community insights | Public |
-| `GET` | `/api/community-posts/{id}` | Retrieve specific post by ID | Public |
-| `POST` | `/api/community-posts` | Submit a tech post (Enters `PENDING` state) | `ROLE_CONTRIBUTOR`, `ROLE_ADMIN` |
-| `PUT` | `/api/community-posts/{id}/status?status=APPROVED` | Approve or reject submission | `ROLE_ADMIN` |
-
-### 4. Categories (`/api/categories`)
-| Method | Endpoint | Description | Access |
-| :--- | :--- | :--- | :--- |
-| `GET` | `/api/categories` | Retrieve all available topics | Public |
-| `POST` | `/api/categories` | Create a new category | Authenticated |
+- **Java 17**
+- **Spring Boot 3.5.16** (Web MVC, Data JPA, Security, Validation, Actuator, Log4j2)
+- **Spring AI 1.0.0-M6** (`spring-ai-ollama-spring-boot-starter`)
+- **JWT (`io.jsonwebtoken` 0.11.5)** with HS256 minimum 256-bit key validation
+- **PostgreSQL** (Neon Serverless in production) & **H2** (test profile)
+- **Springdoc OpenAPI 2.8.6** (Swagger UI)
+- **JUnit 5 & Mockito**
+- **Docker** (multi-stage Temurin 17 build for Render)
 
 ---
 
-## 🔐 Security & JWT Authentication Flow
+## Features
 
-1. **Incoming Request:** Client sends HTTP request with header: `Authorization: Bearer <token>`.
-2. **`JwtFilter`:** Intercepts request before `UsernamePasswordAuthenticationFilter`.
-3. **Validation:** Checks HMAC token signature and expiration date against configured `jwt.secret`.
-4. **Context Injection:** Extracts user email and role (`ROLE_READER`, `ROLE_CONTRIBUTOR`, `ROLE_ADMIN`) and sets authentication in `SecurityContextHolder`.
-5. **Authorization Decision:** Spring Security allows request or responds with `401 Unauthorized` / `403 Forbidden`.
+- **Stateless JWT Authentication & RBAC**:
+  - BCrypt password hashing.
+  - Self-registration restricted to `READER` and `CONTRIBUTOR` roles (`ADMIN` self-registration is rejected).
+  - Role enforcement across `ROLE_READER`, `ROLE_CONTRIBUTOR`, and `ROLE_ADMIN`.
+  - Structured JSON `401 Unauthorized`, `403 Forbidden`, `400 Validation`, `404`, `409`, and `503` error responses.
+- **Articles & Categories API**:
+  - Backward-compatible list endpoints plus paginated & sorted endpoints (`/paged`).
+  - URL SHA-256 deduplication (`url_hash`) and database indexes on `url`, `url_hash`, `status`, `published_at`, `category_id`, `source_id`.
+- **Community Insights**:
+  - Contributors and Admins submit posts (`PENDING` state); Admins approve or reject submissions.
+- **Platform Statistics (`/api/stats`) & Health (`/api/health`, `/actuator/health`)**:
+  - Live article/community counts, category/source breakdowns, 7-day publication counts, RAG index counts, and Ingestion Service status check.
+- **AI Summarization & RAG Question Answering (`/api/rag/*`)**:
+  - Generates and caches SHA-256 content-hashed article embeddings via Spring AI `EmbeddingModel` so unchanged articles are not re-embedded.
+  - Semantic similarity search (`GET /api/rag/search`) and grounded Q&A with original article URL citations (`POST /api/rag/ask`).
+  - Supports portable JPA cosine similarity by default and optional PostgreSQL `pgvector` mode (`TECHPULSE_RAG_PGVECTOR_ENABLED=true`).
+  - Fails gracefully with HTTP `503 Service Unavailable` when Ollama is unreachable or disabled, and reports `grounded: false` when no relevant articles match.
 
 ---
 
-## ⚙️ Local Setup & Configuration
+## Prerequisites
 
-### Prerequisites
 - **Java 17+**
-- **Maven 3.8+** (or included `./mvnw`)
-- **PostgreSQL** database (Local or Neon Serverless)
-- *(Optional)* **Ollama** running `deepseek-r1:1.5b` locally (`ollama run deepseek-r1:1.5b`)
+- **Maven 3.9+** (or `./mvnw` / `mvnw.cmd`)
+- **PostgreSQL** (Neon Cloud or local PostgreSQL 15+)
+- *(Optional for AI/RAG)* **Ollama** running locally or remotely with chat and embedding models (for example `deepseek-r1:1.5b` and `nomic-embed-text`)
 
-### 1. Clone the Repository
+---
+
+## Local Installation & Setup
+
+1. **Clone the repository**
+   ```bash
+   git clone https://github.com/priyagupta35/news-delivery-service.git
+   cd news-delivery-service
+   ```
+
+2. **Configure environment or local properties**
+   Copy the example file for local development (`src/main/resources/application.properties` is gitignored):
+   ```bash
+   cp src/main/resources/application.properties.example src/main/resources/application.properties
+   ```
+   Or supply environment variables directly (see below).
+
+3. **Run the service**
+   ```bash
+   # Linux / macOS
+   ./mvnw spring-boot:run
+
+   # Windows
+   .\mvnw.cmd spring-boot:run
+   ```
+   The dashboard and API start at `http://localhost:8080`.
+
+---
+
+## Environment Variables (Placeholders)
+
+| Variable | Description | Example / Default |
+| :--- | :--- | :--- |
+| `PORT` | HTTP server port | `8080` |
+| `SPRING_DATASOURCE_URL` | PostgreSQL JDBC URL | `jdbc:postgresql://your-neon-host.neon.tech:5432/neondb?sslmode=require` |
+| `SPRING_DATASOURCE_USERNAME` | Database user | `your_db_username` |
+| `SPRING_DATASOURCE_PASSWORD` | Database password | `your_db_password` |
+| `JWT_SECRET` | HS256 signing key (min 32 bytes) | `replace_with_at_least_32_byte_random_secret` |
+| `JWT_EXPIRATION` | Token lifetime in ms | `86400000` |
+| `INGESTION_SERVICE_URL` | Base URL of Ingestion Service | `http://localhost:8081` |
+| `INGESTION_INTERNAL_API_KEY` | Optional shared key for `POST /api/ingestion/fetch` | *(empty by default)* |
+| `CORS_ALLOWED_ORIGINS` | Comma-separated CORS origins | `http://localhost:8080,http://localhost:3000` |
+| `SPRING_AI_OLLAMA_BASE_URL` | Ollama server base URL | `http://localhost:11434` |
+| `SPRING_AI_OLLAMA_CHAT_ENABLED` | Enable Ollama chat model | `true` |
+| `SPRING_AI_OLLAMA_CHAT_MODEL` | Ollama chat model name | `deepseek-r1:1.5b` |
+| `SPRING_AI_OLLAMA_EMBEDDING_ENABLED` | Enable Ollama embedding model | `true` |
+| `SPRING_AI_OLLAMA_EMBEDDING_MODEL` | Ollama embedding model name | `nomic-embed-text` |
+| `TECHPULSE_RAG_ENABLED` | Enable RAG endpoints | `true` |
+| `TECHPULSE_RAG_TOP_K` | Default retrieval limit | `5` |
+| `TECHPULSE_RAG_MIN_SIMILARITY` | Minimum cosine similarity (0–1) | `0.35` |
+| `TECHPULSE_RAG_PGVECTOR_ENABLED` | Use PostgreSQL `pgvector` table | `false` |
+
+---
+
+## Database Setup
+
+- Hibernate (`spring.jpa.hibernate.ddl-auto=update`) automatically creates/updates `articles`, `categories`, `sources`, `users`, `community_posts`, and `article_embeddings`.
+- **Optional `pgvector` setup on Neon PostgreSQL**:
+  Run [`db/migration/pgvector_setup.sql`](db/migration/pgvector_setup.sql) against your Neon database to enable the `vector` extension and `article_pgvectors` HNSW index, then set `TECHPULSE_RAG_PGVECTOR_ENABLED=true`.
+
+---
+
+## API Endpoints
+
+Interactive OpenAPI docs: `GET /swagger-ui/index.html` and `GET /v3/api-docs`.
+
+### Authentication (`/api/auth`)
+| Method | Path | Access | Description |
+| :--- | :--- | :--- | :--- |
+| `POST` | `/api/auth/register` | Public | Register `READER` or `CONTRIBUTOR` |
+| `POST` | `/api/auth/login` | Public | Authenticate and receive JWT |
+
+### Articles (`/api/articles`)
+| Method | Path | Access | Description |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/api/articles` | Public | List all articles |
+| `GET` | `/api/articles/paged` | Public | Paginated & sorted articles (`page`, `size`, `sort`) |
+| `GET` | `/api/articles/approved` | Public | List approved articles |
+| `GET` | `/api/articles/approved/paged` | Public | Paginated & sorted approved articles |
+| `GET` | `/api/articles/{id}` | Public | Get article by ID |
+| `GET` | `/api/articles/category/{categoryId}` | Public | Filter articles by category |
+| `GET` | `/api/articles/category/{categoryId}/paged` | Public | Paginated filter by category |
+| `GET` | `/api/articles/{id}/summary` | Public | Generate AI article summary |
+| `POST` | `/api/articles` | `CONTRIBUTOR`, `ADMIN` | Create an article |
+| `POST` | `/api/articles/fetch` | `ADMIN` | Trigger News Ingestion Service |
+| `DELETE` | `/api/articles/{id}` | `ADMIN` | Delete article |
+
+### Categories (`/api/categories`)
+| Method | Path | Access | Description |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/api/categories` | Public | List categories |
+| `POST` | `/api/categories` | `ADMIN` | Create category |
+
+### Community Posts (`/api/community-posts`)
+| Method | Path | Access | Description |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/api/community-posts` | Public | List approved community posts |
+| `GET` | `/api/community-posts/paged` | Public | Paginated approved community posts |
+| `GET` | `/api/community-posts/{id}` | Public | Get community post by ID |
+| `POST` | `/api/community-posts` | `CONTRIBUTOR`, `ADMIN` | Submit a post (`PENDING`) |
+| `PUT` | `/api/community-posts/{id}/status?status=APPROVED` | `ADMIN` | Approve/reject post |
+
+### AI & RAG (`/api/rag`)
+| Method | Path | Access | Description |
+| :--- | :--- | :--- | :--- |
+| `POST` | `/api/rag/ask` | Public | Grounded Q&A with source URL citations |
+| `GET` | `/api/rag/search?q=...&topK=5` | Public | Semantic similarity article search |
+| `POST` | `/api/rag/index?force=false` | `ADMIN` | Generate/refresh embeddings for approved articles |
+| `GET` | `/api/rag/status` | Public | RAG configuration & index counts |
+
+### Monitoring & Statistics
+| Method | Path | Access | Description |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/api/stats` | Public | Article, category, source, daily, and service stats |
+| `GET` | `/api/health` | Public | Service and database health check |
+| `GET` | `/actuator/health` | Public | Spring Boot Actuator health probe |
+
+---
+
+## Authentication Usage
+
 ```bash
-git clone https://github.com/priyagupta35/news-delivery-service.git
-cd news-delivery-service
+# 1. Register or login
+curl -X POST http://localhost:8080/api/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"email":"user@example.com","password":"your_password"}'
+
+# 2. Call protected endpoint with Bearer token
+curl -X POST http://localhost:8080/api/community-posts \
+  -H "Authorization: Bearer <YOUR_JWT_TOKEN>" \
+  -H "Content-Type: application/json" \
+  -d '{"title":"Zero-day advisory","content":"Key takeaways from this week..."}'
 ```
 
-### 2. Configure `application.properties`
-Copy example configuration:
+---
+
+## Testing & Building
+
+Tests run against an isolated H2 in-memory database (`test` profile) and do not touch Neon PostgreSQL or external LLM endpoints:
+
 ```bash
-cp src/main/resources/application.properties.example src/main/resources/application.properties
+# Run full test suite
+./mvnw test
+
+# Build executable JAR
+./mvnw clean package
 ```
 
-Update properties with your environment credentials:
-```properties
-spring.application.name=news-delivery-service
-server.port=${PORT:8080}
+---
 
-# PostgreSQL Database
-spring.datasource.url=jdbc:postgresql://your-neon-host/neondb?sslmode=require
-spring.datasource.username=your_username
-spring.datasource.password=your_password
-spring.datasource.driver-class-name=org.postgresql.Driver
-spring.jpa.database-platform=org.hibernate.dialect.PostgreSQLDialect
-spring.jpa.hibernate.ddl-auto=update
+## Docker & Render Deployment
 
-# JWT Secret
-jwt.secret=your_jwt_secret_key_minimum_32_characters
-jwt.expiration=86400000
-
-# Inter-service Ingestion URL
-ingestion.service.url=http://localhost:8081
-
-# Spring AI (Ollama + DeepSeek)
-spring.ai.ollama.base-url=http://localhost:11434
-spring.ai.ollama.chat.model=deepseek-r1:1.5b
-```
-
-### 3. Run the Service
-```bash
-# Windows
-.\mvnw.cmd spring-boot:run
-
-# Linux / macOS
-./mvnw spring-boot:run
-```
-
-Service starts at `http://localhost:8080`.
-
-### 4. Build and Run with Docker
 ```bash
 docker build -t news-delivery-service .
 docker run -p 8080:8080 \
   -e PORT=8080 \
-  -e SPRING_DATASOURCE_URL="jdbc:postgresql://your-neon-host/neondb?sslmode=require" \
-  -e SPRING_DATASOURCE_USERNAME="your_username" \
-  -e SPRING_DATASOURCE_PASSWORD="your_password" \
-  -e JWT_SECRET="your_jwt_secret_min_32_chars" \
+  -e SPRING_DATASOURCE_URL="jdbc:postgresql://your-neon-host.neon.tech:5432/neondb?sslmode=require" \
+  -e SPRING_DATASOURCE_USERNAME="your_db_username" \
+  -e SPRING_DATASOURCE_PASSWORD="your_db_password" \
+  -e JWT_SECRET="replace_with_at_least_32_byte_random_secret" \
+  -e INGESTION_SERVICE_URL="https://your-ingestion-service.onrender.com" \
   news-delivery-service
 ```
 
----
-
-## 📁 Connected Repositories in the Ecosystem
-
-| Repository | Architecture & Purpose |
-| :--- | :--- |
-| **[techpulse](https://github.com/priyagupta35/techpulse)** | The monolithic foundation codebase and original MySQL schema. |
-| **[news-ingestion-service](https://github.com/priyagupta35/news-ingestion-service)** | Automated scheduled background worker scraping NewsAPI every 30 mins into PostgreSQL. |
-| **[techpulse-docker](https://github.com/priyagupta35/techpulse-docker)** | Complete Docker Compose configuration running MySQL and all microservices locally. |
+### AI / RAG Deployment Note on Render
+Render web services do not run an Ollama daemon inside the Java container. To use `/api/rag/*` and `/api/articles/{id}/summary` in cloud deployment:
+- Point `SPRING_AI_OLLAMA_BASE_URL` to a reachable Ollama instance with both `SPRING_AI_OLLAMA_CHAT_MODEL` and `SPRING_AI_OLLAMA_EMBEDDING_MODEL` pulled, **or**
+- Set `SPRING_AI_OLLAMA_CHAT_ENABLED=false` and `SPRING_AI_OLLAMA_EMBEDDING_ENABLED=false` so the REST APIs run without AI and return `503 Service Unavailable` cleanly on AI endpoints.
 
 ---
 
-## 👩‍💻 Author
+## Known Limitations
 
-**Priya Gupta**  
-*B.Tech in Computer Science & Business Systems (CSBS)*  
-*Netaji Subhash Engineering College, Kolkata*
-
-- **GitHub:** [@priyagupta35](https://github.com/priyagupta35)
-- **LinkedIn:** [Priya Gupta](https://www.linkedin.com/in/priya-gupta-b4a79528a/)
-- **Email:** [priyagupta.csbs@gmail.com](mailto:priyagupta.csbs@gmail.com)
+- **Metadata-only news grounding**: Articles ingested from NewsAPI contain headlines, descriptions, source metadata, and original URLs rather than full article body text, so RAG answers are grounded in stored titles and descriptions.
+- **Render free-tier cold starts**: Services spin down after inactivity; the initial request may take 30–60 seconds.
+- **Local/external Ollama dependency**: AI summarization and RAG embeddings require a running Ollama server configured via `SPRING_AI_OLLAMA_BASE_URL`.
